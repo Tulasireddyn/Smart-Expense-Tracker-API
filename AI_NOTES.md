@@ -1,59 +1,78 @@
 # AI_NOTES.md
 
-## Overview & AI Usage Summary
+# AI Usage Notes
 
-During the development of the **Smart Expense Tracker API**, AI tools were utilized for initial architectural planning, boiler-plating endpoints, generating OpenAPI documentation schemas, and scaffolding integration test scenarios. Human oversight was strictly maintained for input validation logic, error handling design, environment adaptation, and file isolation during testing.
+## Overview
 
----
-
-## 1. Code Attribution: AI-Generated vs. Written/Refactored
-
-### AI-Generated Components:
-- **OpenAPI Schema Definition (`src/swagger.js`)**: Scaffolded the OpenAPI 3.0 JSON specification structure and schema objects for Swagger UI.
-- **Initial Endpoint Scaffolding (`src/app.js`)**: Initial boilerplate routes for Express HTTP handlers (`POST`, `GET`, `DELETE`).
-- **Jest Test Case Scaffolding (`tests/expense.test.js`)**: Basic assertions and payload structures for Supertest HTTP client testing.
-
-### Written / Substantially Refactored by Developer:
-- **Interactive Web Dashboard (`public/index.html`, `public/styles.css`, `public/app.js`)**: Designed a modern glassmorphic dark-mode web dashboard UI connected directly to all REST API endpoints for live expense tracking, category breakdown analytics, search filtering, modal input validation, and real-time deletion.
-- **Atomic File Storage Engine (`src/storage.js`)**: Implemented safe file writing via a `.tmp` file and `fs.renameSync` to eliminate race conditions and prevent JSON corruption.
-- **Strict Validation Rules (`src/service.js`)**: Wrote validation logic for dates (ISO `YYYY-MM-DD` regex + JavaScript `Date` calendar validation to catch invalid dates like `2026-02-31`), positive numeric amounts (`amount > 0`), and whitespace stripping.
-- **Test Isolation Fixture (`tests/expense.test.js`)**: Designed per-test temporary JSON file generation and teardown to ensure tests run completely isolated without polluting the primary `data/expenses.json` file.
-- **Environment Detection & Stack Selection**: Detected local machine capabilities (Node.js v24 native environment availability) and selected the optimal zero-dependency setup for reliable evaluation.
+I used AI tools (primarily ChatGPT) as a development assistant while building the **Smart Expense Tracker API**. AI helped me speed up the initial setup by suggesting project structure, endpoint templates, OpenAPI documentation, and test examples. However, I reviewed every suggestion, modified the code where needed, and implemented the validation and storage logic myself to make sure everything worked correctly and matched the assignment requirements.
 
 ---
 
-## 2. Validation, Testing & Modifications Made to AI Output
+## 1. What AI Helped Me With
 
-1. **Date Validation Refactoring**:
-   - *AI Output*: The initial AI suggestion relied solely on `new Date(date)` or standard regex parsing.
-   - *Modification*: Enhanced date validation to require both strict regex `/^\d{4}-\d{2}-\d{2}$/` and strict calendar checking (`parsedDate.toISOString().slice(0, 10) === dateStr`).
-   - *Reason*: `new Date("2026-02-31")` in JavaScript auto-rolls over to `2026-03-03` without error. The custom check guarantees exact ISO calendar date validity.
+AI was mainly used to:
 
-2. **Express Router Order for Summary Endpoint**:
-   - *AI Output*: Placed `GET /expenses/:id` before `GET /expenses/summary` in the route declaration.
-   - *Modification*: Moved `GET /expenses/summary` above `GET /expenses/:id`.
-   - *Reason*: In Express, defining `/:id` first causes requests to `/expenses/summary` to treat `"summary"` as an ID path parameter, causing 404/500 errors.
+* Generate the initial Express project structure.
+* Create starter code for the REST API endpoints (`POST`, `GET`, and `DELETE`).
+* Generate the initial OpenAPI/Swagger specification.
+* Provide sample Jest and Supertest test cases.
+* Suggest improvements for code organization and API design.
 
-3. **Data Immutability & Floating Point Precision**:
-   - *AI Output*: Direct accumulation using JavaScript `+=` float addition.
-   - *Modification*: Added `Number(value.toFixed(2))` rounding on currency totals and category summary calculations.
-   - *Reason*: Standard JavaScript floating-point math can introduce rounding inaccuracies (e.g. `15.50 + 24.50 = 40.000000000000006`). Rounding to 2 decimal places ensures exact monetary figures.
+These outputs served as a starting point, and I edited them before including them in the final project.
 
 ---
 
-## 3. AI Suggestions Not Used & Rationale
+## 2. What I Implemented or Modified
 
-1. **In-Memory Array Storage Only**:
-   - *AI Suggestion*: Use a simple in-memory `const expenses = []` array without file persistence to keep code minimal.
-   - *Decision*: Rejected.
-   - *Rationale*: Storing data in a local JSON file (`data/expenses.json`) provides real persistence across server restarts, fulfilling the persistence requirement.
+I personally implemented or significantly improved several parts of the project, including:
 
-2. **Heavy Database / ORM (Prisma / SQLite) Integration**:
-   - *AI Suggestion*: Add SQLite with Prisma or TypeORM for data access.
-   - *Decision*: Rejected.
-   - *Rationale*: The specification explicitly stated *"Data can be stored in memory or a local JSON file; no database is required."* Adding a database would introduce unnecessary setup overhead and external binary dependencies for the automated evaluator.
+* Built the interactive web dashboard using HTML, CSS, and JavaScript, including expense management, category filtering, search, analytics, and delete functionality.
+* Implemented JSON file storage with safe file writing using a temporary file and rename operation to reduce the risk of data corruption.
+* Wrote the validation logic for:
 
-3. **External Swagger File Dependencies**:
-   - *AI Suggestion*: Use `swagger-jsdoc` with JSDoc annotations scattered across controllers.
-   - *Decision*: Rejected.
-   - *Rationale*: Defining an explicit, clean JSON spec in `src/swagger.js` keeps code readable, predictable, and free from reflection errors during compilation/testing.
+  * Positive expense amounts
+  * Required fields
+  * Proper ISO date format (`YYYY-MM-DD`)
+  * Calendar-valid dates (to reject invalid dates like `2026-02-31`)
+* Added isolated test data handling so that running tests would not modify the main `expenses.json` file.
+* Refactored parts of the generated code to improve readability, maintainability, and error handling.
+
+---
+
+## 3. What I Changed After Reviewing AI Suggestions
+
+While using AI, I found a few areas that needed improvement.
+
+### Date Validation
+
+The initial suggestion relied mostly on JavaScript's `Date` object. Since JavaScript automatically adjusts invalid dates (for example, `2026-02-31` becomes `2026-03-03`), I added both a strict date format check and a calendar validation step to ensure only valid dates are accepted.
+
+### Route Ordering
+
+AI initially suggested placing the dynamic route (`/expenses/:id`) before the summary endpoint. I changed the route order because Express would otherwise interpret `/expenses/summary` as an ID instead of the intended endpoint.
+
+### Currency Precision
+
+Instead of directly adding floating-point values, I rounded totals to two decimal places using `toFixed(2)` to avoid common JavaScript floating-point precision issues.
+
+---
+
+## 4. AI Suggestions I Chose Not to Use
+
+### In-Memory Storage
+
+AI suggested storing expenses in an in-memory array. I decided to use a JSON file instead so that the data would remain available even after restarting the server.
+
+### Database Integration
+
+AI also suggested using SQLite and Prisma. Since the assignment specifically mentioned that a database was not required, I chose not to add unnecessary complexity.
+
+### Swagger with JSDoc
+
+Another suggestion was to generate Swagger documentation using JSDoc comments. I preferred maintaining a separate Swagger configuration file because it was simpler, cleaner, and easier to manage.
+
+---
+
+## Final Notes
+
+AI helped me speed up repetitive tasks and provided useful starting points, but I reviewed, tested, and modified the generated code before using it. I verified the API endpoints manually, tested the application using Jest and Supertest, and ensured the final implementation met the assignment requirements.
