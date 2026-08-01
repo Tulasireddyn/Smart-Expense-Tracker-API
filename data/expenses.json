@@ -1,0 +1,51 @@
+[
+  {
+    "id": "exp-101",
+    "title": "Supermarket Weekly Groceries",
+    "amount": 84.5,
+    "category": "Food",
+    "date": "2026-07-28"
+  },
+  {
+    "id": "exp-102",
+    "title": "Monthly Electricity Bill",
+    "amount": 125,
+    "category": "Utilities",
+    "date": "2026-07-25"
+  },
+  {
+    "id": "exp-103",
+    "title": "Uber Ride to Downtown",
+    "amount": 22.4,
+    "category": "Transport",
+    "date": "2026-07-29"
+  },
+  {
+    "id": "exp-104",
+    "title": "Cinema Movie Night & Popcorn",
+    "amount": 35,
+    "category": "Entertainment",
+    "date": "2026-07-30"
+  },
+  {
+    "id": "exp-105",
+    "title": "Running Shoes & Fitness Apparel",
+    "amount": 110,
+    "category": "Shopping",
+    "date": "2026-07-31"
+  },
+  {
+    "id": "exp-106",
+    "title": "Coffee & Breakfast Sandwich",
+    "amount": 9.5,
+    "category": "Food",
+    "date": "2026-08-01"
+  },
+  {
+    "id": "exp-107",
+    "title": "High-Speed Fiber Internet",
+    "amount": 65,
+    "category": "Utilities",
+    "date": "2026-08-01"
+  }
+]
